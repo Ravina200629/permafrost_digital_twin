@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Permafrost AIoT Digital Twin — Indian Himalayas</title>
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+    <script src="https://cesium.com/downloads/cesiumjs/releases/1.119/Build/Cesium/Cesium.js"></script>
+    <link href="https://cesium.com/downloads/cesiumjs/releases/1.119/Build/Cesium/Widgets/widgets.css"
+        rel="stylesheet" />
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #0b1120;
+            color: #e2e8f0;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: #38bdf8;
+        }
+
+        .badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .safe {
+            background: #065f46;
+            color: #6ee7b7;
+            border: 1px solid #10b981;
+        }
+
+        .warning {
+            background: #78350f;
+            color: #fcd34d;
+            border: 1px solid #f59e0b;
+        }
+
+        .danger {
+            background: #7f1d1d;
+            color: #fecaca;
+            border: 1px solid #ef4444;
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.6);
+        }
+
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        button {
+            background: #0284c7;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: #0369a1;
+        }
+
+        .btn-secondary {
+            background: #334155;
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            min-width: 140px;
+            accent-color: #38bdf8;
+        }
+
+        .twin-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 850px) {
+            .twin-bar {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .risk-track {
+            width: 100%;
+            height: 10px;
+            background: #0f172a;
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+
+        .risk-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.3s ease, background 0.3s ease;
+        }
+
+        .trigger-text {
+            font-size: 0.82rem;
+            color: #fca5a5;
+        }
+
+        .trigger-ok {
+            font-size: 0.82rem;
+            color: #6ee7b7;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .kpi-title {
+            font-size: 0.78rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+        }
+
+        .kpi-val {
+            font-size: 1.75rem;
+            font-weight: bold;
+            margin-top: 6px;
+            color: #f8fafc;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 18px;
+        }
+
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 18px;
+            margin-top: 18px;
+        }
+
+        @media (max-width: 900px) {
+
+            .main-grid,
+            .bottom-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .soil-box {
+            position: relative;
+            height: 340px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #475569;
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .layer-snow {
+            background: linear-gradient(#e2e8f0, #cbd5e1);
+            color: #0f172a;
+            height: 15%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+
+        .layer-alt {
+            background: linear-gradient(#92400e, #78350f);
+            color: #fef3c7;
+            transition: height 0.4s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .layer-perma {
+            background: linear-gradient(#0284c7, #1e3a8a);
+            color: #e0f2fe;
+            flex: 1;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 18px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .charts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 1000px) {
+            .charts {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-box {
+            height: 350px;
+        }
+
+        .sensor-input {
+            width: 100%;
+            padding: 6px;
+            margin-top: 4px;
+            background: #0f172a;
+            color: #fff;
+            border: 1px solid #334155;
+            border-radius: 6px;
+        }
+
+        .legend {
+            display: flex;
+            gap: 14px;
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+        }
+
+        .dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div>
+            <h1>EARLY DETECTION AND PREDICTION OF HIMALAYAN PERMAFROST THAW</h1>
+            <small style="color:#94a3b8;">A Digital Twin-based Intelligent Framework using Multi-Parameter Geochemical
+                Signatures</small>
+        </div>
+        <div id="statusBadge" class="badge safe">Loading...</div>
+    </div>
+
+    <!-- Controls, CSV Upload & Export -->
+    <div class="card controls">
+        <button id="playBtn" onclick="togglePlay()">Play Simulation</button>
+        <input type="range" id="timeSlider" min="0" max="0" value="0" oninput="renderIndex(this.value)" />
+        <span id="stepLabel" style="min-width:105px;">Step: 0 / 0</span>
+        <input type="file" id="csvInput" accept=".csv" />
+        <button onclick="uploadCSV()">Upload & Retrain CSV</button>
+        <button class="btn-secondary" onclick="exportCSV()">Export Report CSV</button>
+    </div>
+
+    <!-- What-If Warming Simulator + Thaw Risk Score -->
+    <div class="twin-bar">
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div class="kpi-title">What-If Climate Warming Simulator</div>
+                <span id="warmLabel" style="color:#f59e0b; font-weight:bold;">+0.0 °C (Baseline)</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; margin-top:10px;">
+                <small style="color:#94a3b8;">+0°C</small>
+                <input type="range" id="warmSlider" min="0" max="4" step="0.5" value="0"
+                    oninput="onWarmingChange(this.value)" />
+                <small style="color:#ef4444;">+4°C</small>
+            </div>
+            <small style="color:#94a3b8;">Simulates thermal & active layer response across all 7 Himalayan
+                regions.</small>
+        </div>
+
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div class="kpi-title">Thaw Risk Score & Active Thresholds</div>
+                <span id="riskText" style="font-weight:bold; color:#f59e0b;">-- / 100</span>
+            </div>
+            <div class="risk-track">
+                <div id="riskFill" class="risk-fill" style="width:0%;"></div>
+            </div>
+            <div id="triggerBox" class="trigger-ok">Checking thresholds...</div>
+        </div>
+    </div>
+
+    <!-- 5 Predicted Parameters KPI Cards -->
+    <div class="kpi-grid">
+        <div class="card">
+            <div class="kpi-title">MAST (Mean Annual Soil Temp)</div>
+            <div class="kpi-val" id="valMAST">--</div>
+        </div>
+        <div class="card">
+            <div class="kpi-title">MAGT (Mean Annual Ground Temp)</div>
+            <div class="kpi-val" id="valMAGT">--</div>
+        </div>
+        <div class="card">
+            <div class="kpi-title">ALT (Active Layer Thickness)</div>
+            <div class="kpi-val" id="valALT">--</div>
+        </div>
+        <div class="card">
+            <div class="kpi-title">PT (Permafrost Thaw)</div>
+            <div class="kpi-val" id="valPT">--</div>
+        </div>
+        <div class="card">
+            <div class="kpi-title">DMI (Dissolved Minerals/Ions)</div>
+            <div class="kpi-val" id="valDMI">--</div>
+        </div>
+    </div>
+
+    <!-- Virtual Subsurface Twin + Live Synced Plotly Charts -->
+    <div class="main-grid">
+        <div class="card">
+            <div class="kpi-title">Virtual Subsurface Cross-Section (0m – 2.5m)</div>
+            <div class="soil-box">
+                <div class="layer-snow">Surface / Snow Layer</div>
+                <div class="layer-alt" id="altLayer" style="height: 30%;">Active Layer (Thawed)<br>ALT: -- m</div>
+                <div class="layer-perma" id="permaLayer">Frozen Permafrost Zone<br>(MAGT: -- °C)</div>
+            </div>
+        </div>
+        <div class="charts">
+            <div class="card">
+                <div id="tempChart" class="chart-box"></div>
+            </div>
+            <div class="card">
+                <div id="thawChart" class="chart-box"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live ESP32 Sensor Panel + 3D CesiumJS All-Himalaya Monitor -->
+    <div class="bottom-grid">
+        <div class="card">
+            <div class="kpi-title" style="margin-bottom:10px;">Live ESP32 Sensor Input</div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+                <label>Temp (°C): <input id="inTemp" class="sensor-input" type="number" step="0.1" value="22.5"></label>
+                <label>EC (µS/cm): <input id="inEC" class="sensor-input" type="number" step="1" value="650"></label>
+                <label>TDS (ppm): <input id="inTDS" class="sensor-input" type="number" step="1" value="325"></label>
+                <label>Turbidity (NTU): <input id="inTurb" class="sensor-input" type="number" step="0.1"
+                        value="72.0"></label>
+                <button onclick="sendLiveReading()">Send Live Reading</button>
+                <button id="espPollBtn" onclick="toggleEspPoll()" style="background:#059669;">Start ESP32 Auto-Poll
+                    (2s)</button>
+            </div>
+        </div>
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+                <div class="kpi-title" style="margin-bottom:8px;">3D CesiumJS All-Indian-Himalaya Permafrost Network (7
+                    Regions)</div>
+                <div class="legend">
+                    <span><span class="dot" style="background:#22c55e;"></span>Safe</span>
+                    <span><span class="dot" style="background:#f59e0b;"></span>Warning</span>
+                    <span><span class="dot" style="background:#ef4444;"></span>⚠️ Dangerous Zone</span>
+                </div>
+            </div>
+            <div id="cesiumContainer" style="width:100%; height:360px; border-radius:10px; overflow:hidden;"></div>
+        </div>
+    </div>
+
+    <script>
+        let records = [];
+        let timer = null;
+        let espTimer = null;
+        let warmingDelta = 0.0;
+        let regionEntities = {};
+
+        // All 7 Indian Himalayan Permafrost Regions (with natural elevation/climate offsets)
+        const HIMALAYAN_REGIONS = [
+            { name: "Ladakh (Leh / Changthang)", lat: 34.1526, lon: 77.5771, tOff: -0.6, dmiOff: 15 },
+            { name: "Zanskar / Kargil (Ladakh)", lat: 33.7600, lon: 76.8500, tOff: -0.4, dmiOff: 10 },
+            { name: "Spiti Valley (HP)", lat: 32.2461, lon: 78.0349, tOff: 0.0, dmiOff: 0 },
+            { name: "Lahaul / Chandra Basin (HP)", lat: 32.5700, lon: 77.0300, tOff: 0.2, dmiOff: 25 },
+            { name: "Chamoli / Niti (Uttarakhand)", lat: 30.7700, lon: 79.4900, tOff: 0.5, dmiOff: 40 },
+            { name: "North Sikkim (Lachen)", lat: 27.7300, lon: 88.5500, tOff: 0.3, dmiOff: 30 },
+            { name: "Tawang / Sela (Arunachal)", lat: 27.5860, lon: 91.8594, tOff: 0.6, dmiOff: 20 }
+        ];
+
+        // Initialize 3D CesiumJS Globe
+        const viewer = new Cesium.Viewer("cesiumContainer", {
+            baseLayer: false, baseLayerPicker: false, geocoder: false, homeButton: false,
+            sceneModePicker: true, navigationHelpButton: false, animation: false, timeline: false
+        });
+        viewer.imageryLayers.addImageryProvider(
+            new Cesium.OpenStreetMapImageryProvider({ url: "https://tile.openstreetmap.org/" })
+        );
+        viewer.camera.flyTo({
+            destination: Cesium.Cartesian3.fromDegrees(83.5, 31.0, 2600000)
+        });
+
+        function classifyZone(mast, magt, alt, pt, dmi) {
+            if ((magt > 0.0) || (alt > 2.0) || (dmi > 400.0) || (magt > -2.0 && alt > 1.0 && dmi > 300.0)) {
+                return "DANGEROUS ZONE (Critical Thaw)";
+            } else if ((magt > -2.0) || (mast > -1.5) || (alt > 1.0) || (pt > 0.5) || (dmi > 250.0)) {
+                return "WARNING (Degrading Permafrost)";
+            }
+            return "SAFE (Stable Permafrost)";
+        }
+
+        function getStatusColor(status) {
+            if (status.includes("DANGEROUS")) return Cesium.Color.RED;
+            if (status.includes("WARNING")) return Cesium.Color.ORANGE;
+            return Cesium.Color.LIMEGREEN;
+        }
+
+        function initRegionMarkers() {
+            viewer.entities.removeAll();
+            regionEntities = {};
+            HIMALAYAN_REGIONS.forEach(reg => {
+                regionEntities[reg.name] = viewer.entities.add({
+                    name: reg.name,
+                    position: Cesium.Cartesian3.fromDegrees(reg.lon, reg.lat, 0),
+                    point: {
+                        pixelSize: 12,
+                        color: Cesium.Color.LIMEGREEN,
+                        outlineColor: Cesium.Color.WHITE,
+                        outlineWidth: 2,
+                        disableDepthTestDistance: Number.POSITIVE_INFINITY
+                    },
+                    label: {
+                        text: reg.name,
+                        font: "bold 11pt Segoe UI",
+                        fillColor: Cesium.Color.WHITE,
+                        showBackground: true,
+                        backgroundColor: Cesium.Color.fromCssColorString("rgba(15, 23, 42, 0.88)"),
+                        backgroundPadding: new Cesium.Cartesian2(7, 4),
+                        verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+                        pixelOffset: new Cesium.Cartesian2(0, -14),
+                        disableDepthTestDistance: Number.POSITIVE_INFINITY
+                    }
+                });
+            });
+        }
+
+        function updateAllRegionsOnMap(baseMast, baseMagt, baseAlt, baseDmi) {
+            HIMALAYAN_REGIONS.forEach(reg => {
+                const entity = regionEntities[reg.name];
+                if (!entity) return;
+
+                const rMast = baseMast + reg.tOff;
+                const rMagt = baseMagt + reg.tOff * 0.85;
+                const rAlt = Math.min(Math.max(baseAlt + reg.tOff * 0.25, 0.15), 3.5);
+                const rPt = Math.max(rAlt - 0.50, 0.0);
+                const rDmi = Math.max(baseDmi + reg.dmiOff, 10);
+                const st = classifyZone(rMast, rMagt, rAlt, rPt, rDmi);
+                const isDanger = st.includes("DANGEROUS");
+
+                entity.point.color = getStatusColor(st);
+                entity.label.text = isDanger ? `⚠️ ${reg.name} [DANGEROUS]` : reg.name;
+                entity.label.fillColor = isDanger ? Cesium.Color.fromCssColorString("#fde047") : Cesium.Color.WHITE;
+                entity.description = `
+          <b>Region:</b> ${reg.name}<br>
+          <b>Coordinates:</b> ${reg.lat.toFixed(2)}° N, ${reg.lon.toFixed(2)}° E<br>
+          <b>Status:</b> <b style="color:${isDanger ? '#ef4444' : st.includes('WARNING') ? '#f59e0b' : '#22c55e'};">${st}</b><br><hr>
+          <b>MAST:</b> ${rMast.toFixed(2)} °C<br>
+          <b>MAGT:</b> ${rMagt.toFixed(2)} °C<br>
+          <b>ALT:</b> ${rAlt.toFixed(2)} m<br>
+          <b>PT:</b> ${rPt.toFixed(2)} m<br>
+          <b>DMI:</b> ${rDmi.toFixed(1)} ppm
+        `;
+            });
+        }
+
+        async function loadData() {
+            const res = await fetch("/api/predictions");
+            records = await res.json();
+            initRegionMarkers();
+            initDashboard();
+        }
+
+        function initDashboard() {
+            if (!records.length) return;
+            const slider = document.getElementById("timeSlider");
+            slider.max = records.length - 1;
+            slider.value = 0;
+            drawCharts();
+            renderIndex(0);
+        }
+
+        function onWarmingChange(val) {
+            warmingDelta = parseFloat(val);
+            document.getElementById("warmLabel").innerText =
+                warmingDelta === 0 ? "+0.0 °C (Baseline)" : `+${warmingDelta.toFixed(1)} °C Warming Scenario`;
+            renderIndex(document.getElementById("timeSlider").value);
+        }
+
+        function renderIndex(idx) {
+            idx = Number(idx);
+            const r = records[idx];
+            if (!r) return;
+
+            const mast = r.Pred_MAST_C + warmingDelta * 0.95;
+            const magt = r.Pred_MAGT_C + warmingDelta * 0.85;
+            const alt = Math.min(r.Pred_ALT_m + warmingDelta * 0.28, 3.2);
+            const pt = Math.max(alt - 0.50, 0.0);
+            const dmi = r.Pred_DMI_ppm + warmingDelta * 35.0;
+            const status = classifyZone(mast, magt, alt, pt, dmi);
+
+            document.getElementById("stepLabel").innerText = `Step: ${idx + 1} / ${records.length}`;
+            document.getElementById("valMAST").innerText = `${mast.toFixed(2)} °C`;
+            document.getElementById("valMAGT").innerText = `${magt.toFixed(2)} °C`;
+            document.getElementById("valALT").innerText = `${alt.toFixed(2)} m`;
+            document.getElementById("valPT").innerText = `${pt.toFixed(2)} m`;
+            document.getElementById("valDMI").innerText = `${dmi.toFixed(1)} ppm`;
+
+            const badge = document.getElementById("statusBadge");
+            const isDanger = status.includes("DANGEROUS");
+            badge.innerText = isDanger ? `⚠️ ${status}` : status;
+            badge.className = "badge " + (isDanger ? "danger" : status.includes("WARNING") ? "warning" : "safe");
+
+            let risk = 15;
+            const triggers = [];
+            if (magt > 0.0) { risk += 35; triggers.push(`MAGT > 0°C (${magt.toFixed(2)}°C)`); }
+            else if (magt > -2.0) { risk += 20; triggers.push(`MAGT > -2°C (${magt.toFixed(2)}°C)`); }
+            if (mast > -1.5) { risk += 10; triggers.push(`MAST > -1.5°C`); }
+            if (alt > 2.0) { risk += 25; triggers.push(`ALT > 2.0 m (${alt.toFixed(2)} m)`); }
+            else if (alt > 1.0) { risk += 15; triggers.push(`ALT > 1.0 m (${alt.toFixed(2)} m)`); }
+            if (dmi > 400) { risk += 20; triggers.push(`DMI > 400 ppm (${dmi.toFixed(0)})`); }
+            else if (dmi > 250) { risk += 10; triggers.push(`DMI > 250 ppm`); }
+            risk = Math.min(risk, 98);
+
+            const riskFill = document.getElementById("riskFill");
+            const riskText = document.getElementById("riskText");
+            const color = risk >= 75 ? "#ef4444" : risk >= 45 ? "#f59e0b" : "#10b981";
+            riskFill.style.width = `${risk}%`;
+            riskFill.style.background = color;
+            riskText.style.color = color;
+            riskText.innerText = `${risk} / 100 (${risk >= 75 ? "Critical" : risk >= 45 ? "Moderate" : "Low"})`;
+
+            const trigBox = document.getElementById("triggerBox");
+            if (triggers.length) {
+                trigBox.className = "trigger-text";
+                trigBox.innerText = "Triggered: " + triggers.join(" · ");
+            } else {
+                trigBox.className = "trigger-ok";
+                trigBox.innerText = "All 5 parameters within safe frozen permafrost limits.";
+            }
+
+            const altPct = Math.min(Math.max((alt / 2.5) * 85, 8), 80);
+            const altEl = document.getElementById("altLayer");
+            altEl.style.height = `${altPct}%`;
+            altEl.innerHTML = `Active Layer (Thawed)<br>ALT: ${alt.toFixed(2)} m | PT: ${pt.toFixed(2)} m`;
+            document.getElementById("permaLayer").innerHTML = `Frozen Permafrost Zone<br>MAGT: ${magt.toFixed(2)} °C`;
+
+            // Update Synced Cursor on Both Charts
+            const cursorShape = [{
+                type: "line", x0: idx + 1, x1: idx + 1, y0: 0, y1: 1, yref: "paper",
+                line: { color: "#f8fafc", width: 1.5, dash: "dot" }
+            }];
+            Plotly.relayout("tempChart", { shapes: cursorShape });
+            Plotly.relayout("thawChart", { shapes: cursorShape });
+
+            // Update All 7 Himalayan Regions on 3D Map
+            updateAllRegionsOnMap(mast, magt, alt, dmi);
+        }
+
+        function drawCharts() {
+            const steps = records.map((_, i) => i + 1);
+            const layoutBase = {
+                paper_bgcolor: "#1e293b", plot_bgcolor: "#0f172a",
+                font: { color: "#e2e8f0" }, margin: { t: 40, r: 20, l: 45, b: 35 }
+            };
+            Plotly.newPlot("tempChart", [
+                { x: steps, y: records.map(r => r.Pred_MAST_C), name: "MAST (°C)", line: { color: "#f59e0b" } },
+                { x: steps, y: records.map(r => r.Pred_MAGT_C), name: "MAGT (°C)", line: { color: "#38bdf8" } }
+            ], { ...layoutBase, title: "Thermal Profile (MAST vs MAGT)" }, { responsive: true });
+
+            Plotly.newPlot("thawChart", [
+                { x: steps, y: records.map(r => r.Pred_ALT_m), name: "ALT (m)", line: { color: "#ef4444" } },
+                { x: steps, y: records.map(r => r.Pred_PT_m), name: "PT (m)", line: { color: "#a855f7" } },
+                { x: steps, y: records.map(r => r.Pred_DMI_ppm / 100), name: "DMI (x100 ppm)", line: { color: "#10b981", dash: "dot" } }
+            ], { ...layoutBase, title: "Thaw Depth (ALT, PT) & DMI Trend" }, { responsive: true });
+        }
+
+        function togglePlay() {
+            const btn = document.getElementById("playBtn");
+            if (timer) { clearInterval(timer); timer = null; btn.innerText = "Play Simulation"; return; }
+            btn.innerText = "Pause";
+            const slider = document.getElementById("timeSlider");
+            timer = setInterval(() => {
+                let next = (Number(slider.value) + 1) % records.length;
+                slider.value = next;
+                renderIndex(next);
+            }, 600);
+        }
+
+        function applyLiveRecord(r) {
+            records.push(r);
+            const slider = document.getElementById("timeSlider");
+            slider.max = records.length - 1;
+            slider.value = records.length - 1;
+            drawCharts();
+            renderIndex(records.length - 1);
+        }
+
+        async function sendLiveReading() {
+            const payload = {
+                Temperature_C: parseFloat(document.getElementById("inTemp").value),
+                EC_uS_cm: parseFloat(document.getElementById("inEC").value),
+                TDS_ppm: parseFloat(document.getElementById("inTDS").value),
+                Turbidity_NTU: parseFloat(document.getElementById("inTurb").value)
+            };
+            const res = await fetch("/api/predict-live", {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            applyLiveRecord(await res.json());
+        }
+
+        function toggleEspPoll() {
+            const btn = document.getElementById("espPollBtn");
+            if (espTimer) {
+                clearInterval(espTimer); espTimer = null;
+                btn.innerText = "Start ESP32 Auto-Poll (2s)"; btn.style.background = "#059669";
+                return;
+            }
+            btn.innerText = "Stop ESP32 Auto-Poll"; btn.style.background = "#dc2626";
+            espTimer = setInterval(async () => {
+                const res = await fetch("/api/latest-live");
+                const data = await res.json();
+                if (data.Pred_MAGT_C !== undefined) applyLiveRecord(data);
+            }, 2000);
+        }
+
+        async function uploadCSV() {
+            const file = document.getElementById("csvInput").files[0];
+            if (!file) return alert("Select a CSV file first!");
+            const formData = new FormData();
+            formData.append("file", file);
+            document.getElementById("statusBadge").innerText = "Training Hybrid Model...";
+            const res = await fetch("/api/upload-csv", { method: "POST", body: formData });
+            const data = await res.json();
+            records = data.records;
+            initDashboard();
+            alert(data.message);
+        }
+
+        function exportCSV() {
+            if (!records.length) return;
+            const headers = Object.keys(records[0]);
+            const rows = records.map(r => headers.map(h => JSON.stringify(r[h] ?? "")).join(","));
+            const blob = new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "permafrost_digital_twin_report.csv";
+            a.click();
+        }
+
+        loadData();
+    </script>
+</body>
+
+</html>

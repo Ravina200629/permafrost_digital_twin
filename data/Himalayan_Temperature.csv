@@ -1,0 +1,13 @@
+﻿GEMS Station Number,Sample Date,Sample Time,Depth,Parameter Code,Analysis Method Code,Value Flags,Value,Unit,Data Quality,Integrated Value,Remark,License Information,Station Identifier,Country Name,Latitude,Longitude,Elevation,Main Basin,Water Type,Source_File
+IND02646,2020-06-02,00:00,0.3,TEMP,0,,21.0,°C,Unknown,,,,Rangit Nagar,India,27.29972222,88.3075,16.0,GANGES-BRAHMAPUTRA-MEGHNA,River station,Temperature.csv
+IND02646,2020-07-01,00:00,0.3,TEMP,0,,18.0,°C,Unknown,,,,Rangit Nagar,India,27.29972222,88.3075,16.0,GANGES-BRAHMAPUTRA-MEGHNA,River station,Temperature.csv
+IND02646,2020-08-01,00:00,0.3,TEMP,0,,18.0,°C,Unknown,,,,Rangit Nagar,India,27.29972222,88.3075,16.0,GANGES-BRAHMAPUTRA-MEGHNA,River station,Temperature.csv
+IND02646,2020-09-02,00:00,0.3,TEMP,0,,17.0,°C,Unknown,,,,Rangit Nagar,India,27.29972222,88.3075,16.0,GANGES-BRAHMAPUTRA-MEGHNA,River station,Temperature.csv
+IND02646,2020-10-01,00:00,0.3,TEMP,0,,19.0,°C,Unknown,,,,Rangit Nagar,India,27.29972222,88.3075,16.0,GANGES-BRAHMAPUTRA-MEGHNA,River station,Temperature.csv
+IND02646,2020-11-01,00:00,0.3,TEMP,0,,17.0,°C,Unknown,,,,Rangit Nagar,India,27.29972222,88.3075,16.0,GANGES-BRAHMAPUTRA-MEGHNA,River station,Temperature.csv
+IND02646,2020-12-01,00:00,0.3,TEMP,0,,18.0,°C,Unknown,,,,Rangit Nagar,India,27.29972222,88.3075,16.0,GANGES-BRAHMAPUTRA-MEGHNA,River station,Temperature.csv
+IND02646,2021-01-01,00:00,0.3,TEMP,0,,14.0,°C,Unknown,,,,Rangit Nagar,India,27.29972222,88.3075,16.0,GANGES-BRAHMAPUTRA-MEGHNA,River station,Temperature.csv
+IND02646,2021-03-01,00:00,0.3,TEMP,0,,17.0,°C,Unknown,,,,Rangit Nagar,India,27.29972222,88.3075,16.0,GANGES-BRAHMAPUTRA-MEGHNA,River station,Temperature.csv
+IND02646,2021-04-02,00:00,0.3,TEMP,0,,18.0,°C,Unknown,,,,Rangit Nagar,India,27.29972222,88.3075,16.0,GANGES-BRAHMAPUTRA-MEGHNA,River station,Temperature.csv
+IND02646,2021-05-03,00:00,0.3,TEMP,0,,18.0,°C,Unknown,,,,Rangit Nagar,India,27.29972222,88.3075,16.0,GANGES-BRAHMAPUTRA-MEGHNA,River station,Temperature.csv
+IND02646,2021-06-21,00:00,0.3,TEMP,0,,19.0,°C,Unknown,,,,Rangit Nagar,India,27.29972222,88.3075,16.0,GANGES-BRAHMAPUTRA-MEGHNA,River station,Temperature.csv
